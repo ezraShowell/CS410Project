@@ -3,8 +3,8 @@ import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class CodeGenerator {
@@ -74,6 +74,20 @@ public class CodeGenerator {
 	    emitMem(LW, 3, right);
 	    code.add(to32Bit(SUB, 4, 2, 3, 0));   // ireg4 = ireg2 - ireg3
 	    emitMem(SW, 4, result);
+	}
+
+	static void lw(int rt, String name) {
+		emitMem(LW, rt, name);
+	}
+
+	static void sw(int rt, String name) {
+		emitMem(SW, rt, name);
+	}
+
+	// atom: (MOV, left, , result, , )
+	static void mov(String left, String result) {
+		lw(2, left);
+		sw(2, result);
 	}
 	
 	static void write(Path out) throws IOException {
@@ -157,7 +171,7 @@ public class CodeGenerator {
 		for(String line : lines) {
 			line = line.trim().substring(1, line.length() - 1);
 			
-			String[] parts = line.split(",",ADD -1);
+			String[] parts = line.split(",", -1);
 			for(int i = 0; i < parts.length; i++) { // see my O(n^2) and weep
 				parts[i] = parts[i].trim();
 			}
@@ -188,6 +202,10 @@ public class CodeGenerator {
 
 			case "HLT":
 				hlt();
+				break;
+			
+			case "MOV":
+				mov(left, result);
 				break;
 			
 			}
