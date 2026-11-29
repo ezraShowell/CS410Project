@@ -11,6 +11,10 @@ public class CodeGenerator {
 	
 	static final int ADD = 2;
 	static final int SUB = 3;
+	static final int BAL = 6;
+	static final int BEQ = 7;
+	static final int BLT = 8;
+	static final int BGT = 9;
 	static final int BLE = 10;
 	static final int BGE = 11;
 	static final int BNE = 12;
@@ -97,7 +101,10 @@ public class CodeGenerator {
 
 		for(Object[] f : labelFix){
 			int codeIndex = (Integer) f[0];
-			int target = labels.get((String) f[1]);
+			Integer target = labels.get((String) f[1]);
+			if (target == null) {
+				throw new RuntimeException("Undefined label: " + f[1]); //added a clear error
+			}
 			code.set(codeIndex, code.get(codeIndex) + target);
 
 		}
@@ -169,7 +176,9 @@ public class CodeGenerator {
 		List<String> lines = Files.readAllLines(atomFile);
 		
 		for(String line : lines) {
-			line = line.trim().substring(1, line.length() - 1);
+			line = line.trim();
+			if (line.isEmpty()) continue;
+			line = line.substring(1, line.length() -1); //fixed the line reading to not break on trailing spaces
 			
 			String[] parts = line.split(",", -1);
 			for(int i = 0; i < parts.length; i++) { // see my O(n^2) and weep
@@ -192,6 +201,10 @@ public class CodeGenerator {
 				sub(left, right, result);
 				break;
 
+			case "JMP":
+				emitBranch(BAL, 0, 0 , dest);
+				break;
+
 			case "LBL":
 				label(dest);
 				break;
@@ -208,6 +221,8 @@ public class CodeGenerator {
 				mov(left, result);
 				break;
 			
+			default:
+				throw new RuntimeException("Unknown atom: " + op);
 			}
 
 		}
@@ -232,7 +247,12 @@ public class CodeGenerator {
 		emitMem(LW, 2, left);
 		emitMem(LW, 3, right);
 		switch (Integer.parseInt(comp)) {
-			// LOGAN CAN ADD HERE BEQ, BLT, BGT
+			case 1: emitBranch(BEQ, 2, 3, dest);
+			break;
+			case 2: emitBranch(BLT, 2, 3, dest); //
+			break;
+			case 3: emitBranch(BGT, 2, 3, dest); //
+			break;
 			case 4: emitBranch(BLE, 2, 3, dest); // <=
 			break;
 			case 5: emitBranch(BGE, 2, 3, dest); // >=
@@ -240,7 +260,7 @@ public class CodeGenerator {
 			case 6: emitBranch(BNE,2, 3, dest); // !=
 			break;
 			default:
-				break;
+				throw new IllegalArgumentException("Invalid comparison operator: " + comp);
 		}
 	}
 	static void hlt(){
