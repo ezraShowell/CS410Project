@@ -9,8 +9,12 @@ import java.util.Map;
 
 public class CodeGenerator {
 	
+	static final int NOP = 0;
+	static final int CLR = 1;
 	static final int ADD = 2;
 	static final int SUB = 3;
+	static final int MUL = 4;
+	static final int DIV = 5;
 	static final int BAL = 6;
 	static final int BEQ = 7;
 	static final int BLT = 8;
@@ -73,6 +77,15 @@ public class CodeGenerator {
 		emitMem(SW, 4, result);
 	}
 	
+	static void nop() {
+	    code.add(to32Bit(NOP, 0, 0, 0, 0));
+	}
+	
+	static void clr(String result) {
+		code.add(to32Bit(CLR, 4, 0, 0, 0));
+		emitMem(SW, 4, result);
+	}
+	
 	static void sub(String left, String right, String result) {
 	    emitMem(LW, 2, left);
 	    emitMem(LW, 3, right);
@@ -94,9 +107,22 @@ public class CodeGenerator {
 		sw(2, result);
 	}
 	
+	static void mul(String left, String right, String result) {
+		emitMem(LW, 2, left);
+		emitMem(LW, 3, right);
+		code.add(to32Bit(MUL, 4, 2, 3, 0));
+		emitMem(SW, 4, result);
+	}
+	
+	static void div(String left, String right, String result) {
+		emitMem(LW, 2, left);
+		emitMem(LW, 3, right);
+		code.add(to32Bit(DIV, 4, 2, 3, 0));
+		emitMem(SW, 4, result);
+	}
+	
 	static void write(Path out) throws IOException {
 		
-		// every program starts with hlt
 		code.add(to32Bit(HLT, 0, 0, 0, 0));
 
 		for(Object[] f : labelFix){
@@ -220,9 +246,21 @@ public class CodeGenerator {
 			case "MOV":
 				mov(left, result);
 				break;
+			case "MUL":
+				mul(left, right, result);
+				break;
+			case "DIV":
+				div(left, right, result);
+				break;
+			case "NOP":
+				nop();
+				break;
+			case "CLR":
+				clr(result);
+				break;
 			
 			default:
-				throw new RuntimeException("Unknown atom: " + op);
+				throw new RuntimeException("Unknown atom:" + op);
 			}
 
 		}
