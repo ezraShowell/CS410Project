@@ -275,6 +275,60 @@ class StateTransitionTable {
             default: return null;
         }
     }
+     // for compiler
+    public static String scan(String source) {
+        StringBuilder out = new StringBuilder();
+        int pos = 0;
+        int row = START;
+        StringBuilder lexeme = new StringBuilder();
+
+        while (pos < source.length()) {
+            char c = source.charAt(pos);
+            int col = getColumn(c);
+
+            if (col == WHITESPACE) {
+                if (row != START) {
+                    emitToken(out, row, lexeme);
+                }
+                row = START;
+                lexeme.setLength(0);
+                pos++;
+                continue;
+            }
+
+            if (col == COL_OTHER) {
+                throw new IllegalArgumentException(
+                    "Invalid character '" + c + "' at position " + pos);
+            }
+
+            int next = STATE_TRANSITION_TABLE[row][col];
+
+            if (next == -1) {
+                if (row != START) {
+                    emitToken(out, row, lexeme);
+                    row = START;
+                    lexeme.setLength(0);
+                    continue; // don't advance pos
+                } else {
+                    throw new IllegalArgumentException(
+                        "Invalid token at position " + pos + " ('" + c + "')");
+                }
+            }
+
+            row = next;
+            lexeme.append(c);
+            pos++;
+        }
+        
+        if (row != START) {
+			emitToken(out, row, lexeme);
+		}
+        return out.toString();
+    }
+
+    private static void emitToken(StringBuilder out, int row, StringBuilder lexeme) {
+        out.append(lexeme).append("~").append(getType(row)).append("\n");
+    }
     
     
 
