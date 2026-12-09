@@ -7,7 +7,7 @@ import java.nio.file.Paths;
 import java.util.Random;
 
 public class X410 {
-	private static final int CYCLE_LIMIT = 60;
+	private static final int CYCLE_LIMIT = 1000;
 
 	private byte[] mem;
 	private ByteBuffer membuf;

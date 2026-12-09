@@ -47,6 +47,10 @@ public class Compiler {
 	    
 	    else if (mode.equals("backend")){
 	    	CodeGenerator.generate(inputFile);
+			if (optimizedFlag) {
+				LocalOptimizer.optimize();
+				LocalOptimizer.printStats();
+			}
 	    	CodeGenerator.write(outputFile);
 	    }
 	    else {
