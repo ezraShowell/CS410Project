@@ -40,7 +40,10 @@ public class Compiler {
 		    Parser.parse_PROGRAM();
 		    
 		    List<String> atoms = Parser.atoms;
-		    // optimization stuff here
+		    if (optimizedFlag) {
+				atoms = GlobalOptimizer.optimize(atoms);
+				GlobalOptimizer.printStats();
+			}
 		    
 		    Files.write(outputFile, atoms);
 	    }
